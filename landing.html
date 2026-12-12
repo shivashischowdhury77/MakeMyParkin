@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>MakeMyParkin</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f4f8;
+      margin: 20px;
+      color: #222;
+    }
+    .nav {
+      background: #1e3a8a;
+      color: white;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .nav button {
+      padding: 6px 10px;
+      margin-left: 6px;
+      cursor: pointer;
+    }
+    .box {
+      background: white;
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    .hidden {
+      display: none;
+    }
+    input, select {
+      padding: 6px;
+      margin: 4px 0 10px;
+      display: block;
+    }
+    button {
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: left;
+    }
+    .err {
+      color: red;
+      font-size: 13px;
+    }
+    .green {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav">
+    <strong>MakeMyParkin</strong>
+    <button onclick="showSection('home')">Home</button>
+    <button onclick="showSection('login')">Login</button>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+  </div>
+
+  <!-- Home -->
+  <div id="home" class="box">
+    <h2>MakeMyParkin</h2>
+    <p>Parking management system for tracking vehicles and fees.</p>
+    <svg width="60" height="60" viewBox="0 0 60 60">
+      <rect width="60" height="60" fill="#1e3a8a"></rect>
+      <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="30">P</text>
+    </svg>
+    <br><br>
+    <button onclick="showSection('login')">Get Started</button>
+  </div>
+
+  <!-- Login -->
+  <div id="login" class="box hidden">
+    <h2>Welcome Back</h2>
+    <form id="loginForm">
+      <label>Username</label>
+      <input type="text" id="username" required>
+
+      <label>Password (min 6 chars, 1 capital, 1 number)</label>
+      <input type="password" id="password" required>
+
+      <input type="checkbox" id="rem"> <label for="rem" style="display:inline;">Remember Me</label>
+      <br><br>
+      <a href="#" onclick="alert('Reset link sent.'); return false;">Forgot Password?</a>
+      <br><br>
+
+      <div id="loginErr" class="err"></div>
+      <button type="submit">Login</button>
+      <button type="button" onclick="showSection('dashboard')">Continue with Google</button>
+    </form>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="box hidden">
+    <h2>Hi, Shivasis</h2>
+
+    <p>
+      Total Slots: <strong id="totalSlots">10</strong> |
+      Vehicles Inside: <strong id="insideSlots">0</strong> |
+      Free Slots: <strong id="freeSlots">10</strong> |
+      Revenue: <strong id="revenue" class="green">Rp 0</strong>
+    </p>
+    <p>
+      Motorcycles: <strong id="bikeCount">0</strong> |
+      Cars: <strong id="carCount">0</strong> |
+      Others: <strong id="otherCount">0</strong>
+    </p>
+
+    <!-- Entry -->
+    <div class="box">
+      <h3>Vehicle Entry</h3>
+      <form id="entryForm">
+        <label>Vehicle Type</label>
+        <select id="vType">
+          <option value="Car">Car (Rp 5000/hr)</option>
+          <option value="Motorcycle">Motorcycle (Rp 2000/hr)</option>
+          <option value="Other">Other (Rp 8000/hr)</option>
+        </select>
+
+        <label>License Plate</label>
+        <input type="text" id="plate" required>
+
+        <label>Owner Name</label>
+        <input type="text" id="owner" required>
+
+        <label>Entry Time</label>
+        <input type="text" id="entryTime" required>
+
+        <label>Photo</label>
+        <input type="file" id="photo">
+
+        <label>Notes</label>
+        <input type="text" id="notes">
+
+        <div id="entryErr" class="err"></div>
+        <button type="button" onclick="addVehicle()">Save Entry</button>
+      </form>
+    </div>
+
+    <!-- Exit -->
+    <div id="exitSection" class="box hidden">
+      <h3>Exit & Billing</h3>
+      <p id="billText"></p>
+
+      <label>Payment Method</label>
+      <select id="payMethod">
+        <option value="Cash">Cash</option>
+        <option value="E-Wallet">E-Wallet</option>
+        <option value="Card">Card</option>
+      </select>
+
+      <label>Received Amount</label>
+      <input type="number" id="paidAmt">
+
+      <button type="button" onclick="finishExit()">Complete Exit</button>
+    </div>
+
+    <!-- Vehicles Log -->
+    <div class="box">
+      <h3>Vehicles Log</h3>
+      <label>Search Plate</label>
+      <input type="text" id="searchInput" onkeyup="drawVehicles()">
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Status</th>
+            <th>Type</th>
+            <th>Plate</th>
+            <th>Owner</th>
+            <th>Entry Time</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="vehicleBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Transactions -->
+    <div class="box">
+      <h3>Transactions</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Plate</th>
+            <th>Type</th>
+            <th>Checkout Time</th>
+            <th>Payment</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    var maxSlots = 10;
+    var vehicles = [];
+    var totalRevenue = 0;
+    var exitIdx = -1;
+
+    function showSection(name) {
+      document.getElementById("home").classList.add("hidden");
+      document.getElementById("login").classList.add("hidden");
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById(name).classList.remove("hidden");
+    }
+
+    document.getElementById("entryTime").value = new Date().toLocaleString();
+
+    document.getElementById("loginForm").onsubmit = function(e) {
+      e.preventDefault();
+      var pw = document.getElementById("password").value;
+      var hasUpper = false;
+      var hasDigit = false;
+
+      for (var i = 0; i < pw.length; i++) {
+        var c = pw[i];
+        if (c >= "A" && c <= "Z") hasUpper = true;
+        if (c >= "0" && c <= "9") hasDigit = true;
+      }
+
+      if (pw.length < 6 || !hasUpper || !hasDigit) {
+        document.getElementById("loginErr").innerText = "Invalid password format.";
+        return;
+      }
+
+      document.getElementById("loginErr").innerText = "";
+      showSection("dashboard");
+    };
+
+    function getRate(type) {
+      if (type === "Motorcycle") return 2000;
+      if (type === "Other") return 8000;
+      return 5000;
+    }
+
+    function addVehicle() {
+      var type = document.getElementById("vType").value;
+      var plate = document.getElementById("plate").value.toUpperCase();
+      var owner = document.getElementById("owner").value;
+      var entryTime = document.getElementById("entryTime").value;
+      var notes = document.getElementById("notes").value;
+
+      if (plate === "" || owner === "") {
+        document.getElementById("entryErr").innerText = "Fill plate and owner.";
+        return;
+      }
+
+      var inside = 0;
+      for (var i = 0; i < vehicles.length; i++) {
+        if (vehicles[i].status === "Inside") inside++;
+      }
+
+      if (inside >= maxSlots) {
+        document.getElementById("entryErr").innerText = "Lot is full.";
+        return;
+      }
+
+      document.getElementById("entryErr").innerText = "";
+
+      vehicles.push({
+        type: type,
+        plate: plate,
+        owner: owner,
+        entryTime: entryTime,
+        startMs: new Date().getTime(),
+        notes: notes,
+        status: "Inside",
+        fee: 0
+      });
+
+      document.getElementById("entryForm").reset();
+      document.getElementById("entryTime").value = new Date().toLocaleString();
+      drawVehicles();
+    }
+
+    function drawVehicles() {
+      var body = document.getElementById("vehicleBody");
+      var search = document.getElementById("searchInput").value.toUpperCase();
+      body.innerHTML = "";
+
+      var inside = 0;
+      var bikes = 0;
+      var cars = 0;
+      var others = 0;
+      var rowNo = 1;
+
+      for (var i = 0; i < vehicles.length; i++) {
+        var v = vehicles[i];
+        if (v.status === "Inside") {
+          inside++;
+          if (v.type === "Motorcycle") bikes++;
+          else if (v.type === "Car") cars++;
+          else others++;
+        }
+
+        if (search !== "" && v.plate.indexOf(search) === -1) {
+          continue;
+        }
+
+        var act = "Exited";
+        if (v.status === "Inside") {
+          act = "<button onclick='startExit(" + i + ")'>Exit</button>";
+        }
+
+        body.innerHTML +=
+          "<tr>" +
+          "<td>" + rowNo + "</td>" +
+          "<td>" + v.status + "</td>" +
+          "<td>" + v.type + "</td>" +
+          "<td>" + v.plate + "</td>" +
+          "<td>" + v.owner + "</td>" +
+          "<td>" + v.entryTime + "</td>" +
+          "<td>" + act + "</td>" +
+          "</tr>";
+        rowNo++;
+      }
+
+      document.getElementById("insideSlots").innerText = inside;
+      document.getElementById("freeSlots").innerText = maxSlots - inside;
+      document.getElementById("bikeCount").innerText = bikes;
+      document.getElementById("carCount").innerText = cars;
+      document.getElementById("otherCount").innerText = others;
+      document.getElementById("revenue").innerText = "Rp " + totalRevenue;
+    }
+
+    function startExit(index) {
+      exitIdx = index;
+      var v = vehicles[index];
+      var hours = Math.ceil((new Date().getTime() - v.startMs) / 3600000);
+      if (hours < 1) hours = 1;
+
+      var fee = hours * getRate(v.type);
+      v.fee = fee;
+
+      document.getElementById("billText").innerHTML =
+        "Plate: <b>" + v.plate + "</b> | Type: " + v.type +
+        "<br>Duration: <b>" + hours + " hr</b> | Fee: <span class='green'>Rp " + fee + "</span>";
+      document.getElementById("paidAmt").value = fee;
+      document.getElementById("exitSection").classList.remove("hidden");
+    }
+
+    function finishExit() {
+      var v = vehicles[exitIdx];
+      var paid = Number(document.getElementById("paidAmt").value);
+      if (paid < v.fee) {
+        alert("Amount is less than fee.");
+        return;
+      }
+
+      v.status = "Exited";
+      totalRevenue += v.fee;
+
+      var txBody = document.getElementById("txBody");
+      txBody.innerHTML +=
+        "<tr>" +
+        "<td>" + v.plate + "</td>" +
+        "<td>" + v.type + "</td>" +
+        "<td>" + new Date().toLocaleString() + "</td>" +
+        "<td>" + document.getElementById("payMethod").value + "</td>" +
+        "<td class='green'>+ Rp " + v.fee + "</td>" +
+        "</tr>";
+
+      document.getElementById("exitSection").classList.add("hidden");
+      drawVehicles();
+    }
+  </script>
+</body>
+</html>
